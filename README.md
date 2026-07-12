@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # CRM Model
 Internship Project
 =======
