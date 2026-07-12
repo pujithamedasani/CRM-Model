@@ -1,0 +1,10 @@
+const express = require('express');
+const { checkIn, checkOut, listAttendance, markAttendance } = require('../controllers/attendance.controller');
+const { authenticate } = require('../../../../shared/src/middleware/auth');
+const router = express.Router();
+router.use(authenticate);
+router.get('/',         listAttendance);
+router.post('/check-in',  checkIn);
+router.post('/check-out', checkOut);
+router.post('/mark',      markAttendance);
+module.exports = router;

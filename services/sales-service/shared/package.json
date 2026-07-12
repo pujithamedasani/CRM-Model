@@ -1,0 +1,14 @@
+{
+  "name": "@crm/shared",
+  "version": "1.0.0",
+  "description": "Shared utilities, middleware, and constants for CRM microservices",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "jsonwebtoken": "^9.0.2",
+    "winston": "^3.11.0",
+    "express-rate-limit": "^7.2.0",
+    "express-validator": "^7.0.1",
+    "mongoose": "^8.3.0"
+  }
+}

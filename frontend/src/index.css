@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  --gradient-danger:  linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  --gradient-info:    linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  overflow-x: hidden;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0f172a; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+/* Glassmorphism card */
+.glass-card {
+  background: rgba(30, 41, 59, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  border-radius: 16px;
+}
+
+/* Gradient text */
+.gradient-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* KPI stat card */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  transform: translate(20px, -20px);
+}
+
+/* Page fade-in */
+.page-enter {
+  animation: fadeSlideIn 0.35s ease-out;
+}
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Kanban column */
+.kanban-column {
+  min-width: 260px;
+  max-width: 300px;
+  background: rgba(122, 155, 118, 0.05); /* Very subtle Sage tint */
+  border: 1px solid var(--mui-palette-divider, rgba(0,0,0,0.05));
+  border-radius: 12px;
+  padding: 16px;
+}
+.kanban-card {
+  border: 1px solid var(--mui-palette-divider, rgba(0,0,0,0.05));
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background-color: var(--mui-palette-background-paper);
+}
+.kanban-card:hover {
+  border-color: #7A9B76;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.2);
+  transform: translateX(3px);
+}
+
+/* Status badges */
+.badge-active   { background: rgba(16,185,129,0.15); color: #10b981; }
+.badge-inactive { background: rgba(239,68,68,0.15);  color: #ef4444; }
+.badge-pending  { background: rgba(245,158,11,0.15); color: #f59e0b; }
+.badge-paid     { background: rgba(16,185,129,0.15); color: #10b981; }
+.badge-overdue  { background: rgba(239,68,68,0.15);  color: #ef4444; }
+.badge-draft    { background: rgba(148,163,184,0.15);color: #94a3b8; }

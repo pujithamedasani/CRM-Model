@@ -1,0 +1,11 @@
+const express = require('express');
+const { listEmployees, getEmployee, createEmployee, updateEmployee, getStats } = require('../controllers/employee.controller');
+const { authenticate } = require('../../../../shared/src/middleware/auth');
+const router = express.Router();
+router.use(authenticate);
+router.get('/',       listEmployees);
+router.get('/stats',  getStats);
+router.get('/:id',    getEmployee);
+router.post('/',      createEmployee);
+router.put('/:id',    updateEmployee);
+module.exports = router;

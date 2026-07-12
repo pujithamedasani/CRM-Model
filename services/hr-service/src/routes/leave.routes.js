@@ -1,0 +1,10 @@
+const express = require('express');
+const { applyLeave, listLeaves, approveLeave, rejectLeave } = require('../controllers/leave.controller');
+const { authenticate } = require('../../../../shared/src/middleware/auth');
+const router = express.Router();
+router.use(authenticate);
+router.get('/',              listLeaves);
+router.post('/',             applyLeave);
+router.put('/:id/approve',   approveLeave);
+router.put('/:id/reject',    rejectLeave);
+module.exports = router;

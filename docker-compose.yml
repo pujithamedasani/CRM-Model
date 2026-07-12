@@ -1,0 +1,323 @@
+
+services:
+  # ─── Infrastructure ────────────────────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: crm-mongodb
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASS:-password123}
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - crm-network
+    healthcheck:
+      test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: crm-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - crm-network
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── API Gateway ───────────────────────────────────────────────────────────
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: crm-api-gateway
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    env_file:
+      - .env
+    environment:
+      PORT: 8080
+      AUTH_SERVICE_URL: http://auth-service:3001
+      USER_SERVICE_URL: http://user-service:3002
+      CUSTOMER_SERVICE_URL: http://customer-service:3003
+      SALES_SERVICE_URL: http://sales-service:3004
+      BILLING_SERVICE_URL: http://billing-service:3005
+      INVENTORY_SERVICE_URL: http://inventory-service:3006
+      HR_SERVICE_URL: http://hr-service:3007
+      NOTIFICATION_SERVICE_URL: http://notification-service:3008
+      REPORT_SERVICE_URL: http://report-service:3009
+      FILE_SERVICE_URL: http://file-service:3010
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  # ─── Microservices ─────────────────────────────────────────────────────────
+  auth-service:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+    container_name: crm-auth-service
+    restart: unless-stopped
+    ports:
+      - '3001:3001'
+    env_file:
+      - .env
+    environment:
+      PORT: 3001
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASS:-password123}@mongodb:27017/crm_auth_db?authSource=admin
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  user-service:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile
+    container_name: crm-user-service
+    restart: unless-stopped
+    ports:
+      - '3002:3002'
+    env_file:
+      - .env
+    environment:
+      PORT: 3002
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASS:-password123}@mongodb:27017/crm_user_db?authSource=admin
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  customer-service:
+    build:
+      context: ./services/customer-service
+      dockerfile: Dockerfile
+    container_name: crm-customer-service
+    restart: unless-stopped
+    ports:
+      - '3003:3003'
+    env_file:
+      - .env
+    environment:
+      PORT: 3003
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASS:-password123}@mongodb:27017/crm_customer_db?authSource=admin
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  sales-service:
+    build:
+      context: ./services/sales-service
+      dockerfile: Dockerfile
+    container_name: crm-sales-service
+    restart: unless-stopped
+    ports:
+      - '3004:3004'
+    env_file:
+      - .env
+    environment:
+      PORT: 3004
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASS:-password123}@mongodb:27017/crm_sales_db?authSource=admin
+      REDIS_URL: redis://redis:6379
+      BILLING_SERVICE_URL: http://billing-service:3005
+      NOTIFICATION_SERVICE_URL: http://notification-service:3008
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  billing-service:
+    build:
+      context: ./services/billing-service
+      dockerfile: Dockerfile
+    container_name: crm-billing-service
+    restart: unless-stopped
+    ports:
+      - '3005:3005'
+    env_file:
+      - .env
+    environment:
+      PORT: 3005
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASS:-password123}@mongodb:27017/crm_billing_db?authSource=admin
+      REDIS_URL: redis://redis:6379
+      NOTIFICATION_SERVICE_URL: http://notification-service:3008
+      FILE_SERVICE_URL: http://file-service:3010
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  inventory-service:
+    build:
+      context: ./services/inventory-service
+      dockerfile: Dockerfile
+    container_name: crm-inventory-service
+    restart: unless-stopped
+    ports:
+      - '3006:3006'
+    env_file:
+      - .env
+    environment:
+      PORT: 3006
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASS:-password123}@mongodb:27017/crm_inventory_db?authSource=admin
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  hr-service:
+    build:
+      context: ./services/hr-service
+      dockerfile: Dockerfile
+    container_name: crm-hr-service
+    restart: unless-stopped
+    ports:
+      - '3007:3007'
+    env_file:
+      - .env
+    environment:
+      PORT: 3007
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASS:-password123}@mongodb:27017/crm_hr_db?authSource=admin
+      REDIS_URL: redis://redis:6379
+      NOTIFICATION_SERVICE_URL: http://notification-service:3008
+      FILE_SERVICE_URL: http://file-service:3010
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  notification-service:
+    build:
+      context: ./services/notification-service
+      dockerfile: Dockerfile
+    container_name: crm-notification-service
+    restart: unless-stopped
+    ports:
+      - '3008:3008'
+    env_file:
+      - .env
+    environment:
+      PORT: 3008
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASS:-password123}@mongodb:27017/crm_notification_db?authSource=admin
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  report-service:
+    build:
+      context: ./services/report-service
+      dockerfile: Dockerfile
+    container_name: crm-report-service
+    restart: unless-stopped
+    ports:
+      - '3009:3009'
+    env_file:
+      - .env
+    environment:
+      PORT: 3009
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASS:-password123}@mongodb:27017/crm_report_db?authSource=admin
+      REDIS_URL: redis://redis:6379
+      SALES_SERVICE_URL: http://sales-service:3004
+      BILLING_SERVICE_URL: http://billing-service:3005
+      HR_SERVICE_URL: http://hr-service:3007
+      INVENTORY_SERVICE_URL: http://inventory-service:3006
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - crm-network
+
+  file-service:
+    build:
+      context: ./services/file-service
+      dockerfile: Dockerfile
+    container_name: crm-file-service
+    restart: unless-stopped
+    ports:
+      - '3010:3010'
+    env_file:
+      - .env
+    environment:
+      PORT: 3010
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads_data:/app/uploads
+    networks:
+      - crm-network
+
+  # ─── Nginx Reverse Proxy ───────────────────────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: crm-nginx
+    restart: unless-stopped
+    ports:
+      - '80:80'
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-gateway
+    networks:
+      - crm-network
+
+# ─── Volumes ──────────────────────────────────────────────────────────────────
+volumes:
+  mongo_data:
+    driver: local
+  redis_data:
+    driver: local
+  uploads_data:
+    driver: local
+
+# ─── Networks ─────────────────────────────────────────────────────────────────
+networks:
+  crm-network:
+    driver: bridge
