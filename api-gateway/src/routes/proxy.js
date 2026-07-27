@@ -98,4 +98,11 @@ router.use('/notifications', makeProxy(SERVICES.notifications,'/api/notification
 router.use('/reports',       makeProxy(SERVICES.reports,      '/api/reports'));
 router.use('/files',         makeProxy(SERVICES.files,        '/api/files'));
 
+// WebSocket routing for Socket.io
+router.use('/socket.io', createProxyMiddleware({
+  target: SERVICES.notifications,
+  changeOrigin: true,
+  ws: true,
+}));
+
 module.exports = router;
