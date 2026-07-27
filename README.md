@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # CRM Model
 Internship Project
 =======
@@ -102,7 +101,7 @@ docker exec -it crm-auth-service node src/seeds/seed.js
 | **HR Manager** | hr@crm.com | HrUser@1234 |
 | **Sales Rep** | sales@crm.com | Sales@1234 |
 | **Accountant** | accounts@crm.com | Accounts@1234 |
-| **Manager** | manager@crm.com | Manager@1234 |
+| **Manager**  | manager@crm.com | Manager@1234 |
 
 ---
 
