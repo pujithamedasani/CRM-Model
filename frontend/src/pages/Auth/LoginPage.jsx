@@ -88,29 +88,7 @@ export default function LoginPage() {
                 '&:hover': { background: 'linear-gradient(135deg, #4f46e5, #7c3aed)' } }}>
               {isLoading ? <CircularProgress size={22} color="inherit" /> : 'Sign In'}
             </Button>
-          <Box sx={{ mt: 3, p: 2, borderRadius: 2, background: 'rgba(99,102,241,0.05)', border: '1px dashed rgba(99,102,241,0.2)' }}>
-            <Typography variant="caption" fontWeight={700} color="primary" sx={{ display: 'block', mb: 1, textAlign: 'center' }}>
-              QUICK LOGIN (DEV)
-            </Typography>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
-              {[
-                { label: 'Admin', email: 'admin@crm.com', pass: 'Admin@1234' },
-                { label: 'HR', email: 'hr@crm.com', pass: 'HrUser@1234' },
-                { label: 'Sales', email: 'sales@crm.com', pass: 'Sales@1234' },
-                { label: 'Accounts', email: 'accounts@crm.com', pass: 'Accounts@1234' },
-                { label: 'Manager', email: 'manager@crm.com', pass: 'Manager@1234' },
-              ].map(role => (
-                <Chip key={role.label} label={role.label} size="small" clickable
-                  onClick={() => {
-                    setValue('email', role.email);
-                    setValue('password', role.pass);
-                    handleSubmit(onSubmit)();
-                  }}
-                  sx={{ background: 'rgba(99,102,241,0.1)', color: 'primary.main', fontWeight: 600, '&:hover': { background: 'primary.main', color: '#fff' } }}
-                />
-              ))}
-            </Box>
-          </Box>
+
           </Box>
 
           <Divider sx={{ my: 3, color: 'text.disabled', fontSize: 12 }}>OR</Divider>
