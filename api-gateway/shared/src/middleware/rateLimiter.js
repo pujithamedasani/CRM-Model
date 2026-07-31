@@ -1,11 +1,8 @@
 const rateLimit = require('express-rate-limit');
 
-/**
- * General API rate limiter — 100 requests per 15 minutes
- */
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 5000,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -14,12 +11,9 @@ const apiLimiter = rateLimit({
   },
 });
 
-/**
- * Strict rate limiter for auth endpoints — 10 requests per 15 minutes
- */
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 500,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -28,9 +22,6 @@ const authLimiter = rateLimit({
   },
 });
 
-/**
- * File upload rate limiter — 20 uploads per hour
- */
 const uploadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 20,

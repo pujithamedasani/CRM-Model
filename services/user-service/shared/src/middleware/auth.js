@@ -2,6 +2,19 @@ const jwt = require('jsonwebtoken');
 const { HTTP_STATUS } = require('../constants/statusCodes');
 
 function authenticate(req, res, next) {
+  // Trust headers set by the API Gateway
+  const gatewayUserId = req.headers['x-user-id'];
+  if (gatewayUserId) {
+    req.user = {
+      userId: gatewayUserId,
+      role: req.headers['x-user-role'] || '',
+      email: req.headers['x-user-email'] || '',
+      permissions: req.headers['x-user-permissions'] ? JSON.parse(req.headers['x-user-permissions']) : [],
+    };
+    return next();
+  }
+
+  // Fallback: Verify JWT if hitting the microservice directly
   const authHeader = req.headers['authorization'];
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {

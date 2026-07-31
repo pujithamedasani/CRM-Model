@@ -1,7 +1,4 @@
-/**
- * Roles — All possible roles in the CRM system.
- * Used for JWT payload, DB schema, and route-level guards.
- */
+
 
 const ROLES = {
   ADMIN:      'admin',
@@ -12,10 +9,6 @@ const ROLES = {
   ACCOUNTANT: 'accountant',
 };
 
-/**
- * Role hierarchy — higher index = more privilege
- * Used by hasMinRole() check
- */
 const ROLE_HIERARCHY = [
   ROLES.EMPLOYEE,
   ROLES.SALES,
@@ -27,11 +20,6 @@ const ROLE_HIERARCHY = [
 
 const ALL_ROLES = Object.values(ROLES);
 
-/**
- * Returns true if `userRole` is at least as privileged as `requiredRole`
- * @param {string} userRole
- * @param {string} requiredRole
- */
 function hasMinRole(userRole, requiredRole) {
   return ROLE_HIERARCHY.indexOf(userRole) >= ROLE_HIERARCHY.indexOf(requiredRole);
 }

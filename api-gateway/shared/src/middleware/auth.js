@@ -1,11 +1,20 @@
 const jwt = require('jsonwebtoken');
 const { HTTP_STATUS } = require('../constants/statusCodes');
 
-/**
- * JWT Authentication Middleware
- * Verifies the Bearer token and attaches the decoded payload to req.user
- */
 function authenticate(req, res, next) {
+  // Trust headers set by the API Gateway
+  const gatewayUserId = req.headers['x-user-id'];
+  if (gatewayUserId) {
+    req.user = {
+      userId: gatewayUserId,
+      role: req.headers['x-user-role'] || '',
+      email: req.headers['x-user-email'] || '',
+      permissions: req.headers['x-user-permissions'] ? JSON.parse(req.headers['x-user-permissions']) : [],
+    };
+    return next();
+  }
+
+  // Fallback: Verify JWT if hitting the microservice directly
   const authHeader = req.headers['authorization'];
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -19,7 +28,7 @@ function authenticate(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // { userId, email, role, permissions[] }
+    req.user = decoded;
     next();
   } catch (err) {
     if (err.name === 'TokenExpiredError') {
@@ -35,11 +44,6 @@ function authenticate(req, res, next) {
   }
 }
 
-/**
- * Role-based authorization middleware.
- * @param {...string} roles - allowed roles
- * @example router.get('/admin', authenticate, authorize('admin', 'manager'), handler)
- */
 function authorize(...roles) {
   return (req, res, next) => {
     if (!req.user) {
@@ -58,11 +62,6 @@ function authorize(...roles) {
   };
 }
 
-/**
- * Permission-based authorization middleware.
- * @param {string} permission - required permission string
- * @example router.post('/invoice', authenticate, requirePermission('create:invoice'), handler)
- */
 function requirePermission(permission) {
   return (req, res, next) => {
     if (!req.user) {

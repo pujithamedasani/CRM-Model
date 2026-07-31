@@ -1,10 +1,6 @@
 const { validationResult } = require('express-validator');
 const { HTTP_STATUS } = require('../constants/statusCodes');
 
-/**
- * Express middleware — runs after express-validator chains.
- * Returns 422 if validation errors exist.
- */
 function validate(req, res, next) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -17,10 +13,6 @@ function validate(req, res, next) {
   next();
 }
 
-/**
- * Sanitize a string to prevent XSS
- * @param {string} str
- */
 function sanitizeString(str) {
   if (typeof str !== 'string') return str;
   return str

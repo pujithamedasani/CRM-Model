@@ -1,16 +1,14 @@
-/**
- * Permissions — Granular resource-action permissions for RBAC
- */
+
 
 const PERMISSIONS = {
-  // Auth / Users
+
   CREATE_USER:        'create:user',
   READ_USER:          'read:user',
   UPDATE_USER:        'update:user',
   DELETE_USER:        'delete:user',
   MANAGE_ROLES:       'manage:roles',
 
-  // Customers
+
   CREATE_CUSTOMER:    'create:customer',
   READ_CUSTOMER:      'read:customer',
   UPDATE_CUSTOMER:    'update:customer',
@@ -18,7 +16,7 @@ const PERMISSIONS = {
   IMPORT_CUSTOMER:    'import:customer',
   EXPORT_CUSTOMER:    'export:customer',
 
-  // Sales
+
   CREATE_LEAD:        'create:lead',
   READ_LEAD:          'read:lead',
   UPDATE_LEAD:        'update:lead',
@@ -28,7 +26,7 @@ const PERMISSIONS = {
   CREATE_ORDER:       'create:order',
   UPDATE_ORDER:       'update:order',
 
-  // Billing
+
   CREATE_INVOICE:     'create:invoice',
   READ_INVOICE:       'read:invoice',
   UPDATE_INVOICE:     'update:invoice',
@@ -37,7 +35,7 @@ const PERMISSIONS = {
   ISSUE_CREDIT_NOTE:  'issue:credit_note',
   GENERATE_INVOICE_PDF: 'generate:invoice_pdf',
 
-  // Inventory
+
   CREATE_PRODUCT:     'create:product',
   READ_PRODUCT:       'read:product',
   UPDATE_PRODUCT:     'update:product',
@@ -46,7 +44,7 @@ const PERMISSIONS = {
   CREATE_PO:          'create:purchase_order',
   APPROVE_PO:         'approve:purchase_order',
 
-  // HR
+
   CREATE_EMPLOYEE:    'create:employee',
   READ_EMPLOYEE:      'read:employee',
   UPDATE_EMPLOYEE:    'update:employee',
@@ -57,17 +55,16 @@ const PERMISSIONS = {
   VIEW_PAYROLL:       'view:payroll',
   MANAGE_RECRUITMENT: 'manage:recruitment',
 
-  // Reports
+
   VIEW_REPORTS:       'view:reports',
   EXPORT_REPORTS:     'export:reports',
 
-  // Settings
+
   MANAGE_SETTINGS:    'manage:settings',
   MANAGE_TAXES:       'manage:taxes',
   MANAGE_COMPANY:     'manage:company',
 };
 
-/** Default permissions per role */
 const ROLE_PERMISSIONS = {
   admin: Object.values(PERMISSIONS),
 
