@@ -6,9 +6,9 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import {
   Box, Card, CardContent, TextField, Button, Typography,
-  InputAdornment, IconButton, Alert, CircularProgress, Divider,
+  InputAdornment, IconButton, Alert, CircularProgress, Divider, MenuItem,
 } from '@mui/material';
-import { Visibility, VisibilityOff, Lock, Email, Person, Business, Google } from '@mui/icons-material';
+import { Visibility, VisibilityOff, Lock, Email, Person, Business, Google, Badge } from '@mui/icons-material';
 import { clearError, loginWithGoogle } from '../../redux/slices/authSlice';
 import api from '../../services/api';
 import { useGoogleLogin } from '@react-oauth/google';
@@ -17,6 +17,7 @@ import { useSnackbar } from 'notistack';
 const schema = yup.object({ 
   name: yup.string().required('Name is required'),
   email: yup.string().email().required('Valid email required'), 
+  role: yup.string().required('Role is required'),
   password: yup.string().min(8).matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, 'Password must contain uppercase, lowercase, and number').required('Password is required'),
   confirmPassword: yup.string().oneOf([yup.ref('password'), null], 'Passwords must match').required('Confirm password is required')
 });
@@ -36,7 +37,7 @@ export default function SignupPage() {
     setErrorMsg(null);
     setLoading(true);
     try {
-      await api.post('/api/auth/register', { ...data, role: 'employee' });
+      await api.post('/api/auth/register', { ...data });
       enqueueSnackbar('Account created successfully! Please log in.', { variant: 'success' });
       navigate('/login');
     } catch (e) {
@@ -82,6 +83,17 @@ export default function SignupPage() {
             <TextField fullWidth label="Email Address" type="email" margin="normal"
               {...register('email')} error={!!errors.email} helperText={errors.email?.message}
               InputProps={{ startAdornment: <InputAdornment position="start"><Email color="action" fontSize="small" /></InputAdornment> }} />
+
+            <TextField fullWidth select label="Role" margin="normal" defaultValue=""
+              {...register('role')} error={!!errors.role} helperText={errors.role?.message}
+              InputProps={{ startAdornment: <InputAdornment position="start"><Badge color="action" fontSize="small" /></InputAdornment> }}>
+              <MenuItem value="admin">Admin</MenuItem>
+              <MenuItem value="manager">Manager</MenuItem>
+              <MenuItem value="sales">Sales</MenuItem>
+              <MenuItem value="hr">HR</MenuItem>
+              <MenuItem value="accounts">Accounts</MenuItem>
+              <MenuItem value="employee">Employee</MenuItem>
+            </TextField>
 
             <TextField fullWidth label="Password" margin="normal"
               type={showPass ? 'text' : 'password'}

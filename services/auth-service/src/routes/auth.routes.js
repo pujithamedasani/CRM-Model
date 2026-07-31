@@ -14,7 +14,7 @@ const registerRules = [
     .isLength({ min: 8 }).withMessage('Password must be at least 8 characters')
     .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)
     .withMessage('Password must contain uppercase, lowercase, and number'),
-  body('role').optional().isIn(['admin','hr','sales','manager','employee','accountant'])
+  body('role').optional().isIn(['admin','hr','sales','manager','employee','accounts'])
     .withMessage('Invalid role'),
 ];
 

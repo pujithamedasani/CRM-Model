@@ -60,6 +60,10 @@ const tooltipStyle = {
   itemStyle: { color: '#2F312D', fontWeight: 600, fontSize: 13 },
 };
 
+let cachedDashboardData = null;
+let lastFetchTime = 0;
+const CACHE_DURATION = 60000; // 60 seconds
+
 export default function Dashboard() {
   const { user } = useSelector(s => s.auth);
   const userRole = user?.role || 'admin';
@@ -130,6 +134,18 @@ export default function Dashboard() {
 
     const loadDashboard = async () => {
       try {
+        if (cachedDashboardData && (Date.now() - lastFetchTime < CACHE_DURATION)) {
+          if (!isMounted) return;
+          setStats(cachedDashboardData.stats);
+          setRevenueData(cachedDashboardData.revenueData);
+          setInvoiceStatusData(cachedDashboardData.invoiceStatusData);
+          setDeptData(cachedDashboardData.deptData);
+          setPipeline(cachedDashboardData.pipeline);
+          setRecentActivity(cachedDashboardData.recentActivity);
+          setLoading(false);
+          return;
+        }
+
         const [custStats, empStats, invStats, boardRes, invoicesRes, employeesRes, recentCustomersRes, recentOppsRes, productsRes] = await Promise.all([
           api.get('/api/customers/stats'),
           api.get('/api/employees/stats'),
@@ -187,7 +203,16 @@ export default function Dashboard() {
         const recentOpps = recentOppsRes.data.data || [];
         const activity = renderActivity(recentCustomers, invoices.slice(0, 3), recentOpps);
 
-        setStats({
+        const totalDeals = board.reduce((sum, item) => sum + (item.count || 0), 0);
+        const pipelineValueText = totalPipelineValue ? `₹${(totalPipelineValue / 100000).toFixed(2)}L` : '₹0';
+        const winRate = totalDeals > 0 ? Math.round((closedWonCount / totalDeals) * 100) : 0;
+
+        const products = productsRes.data.data || [];
+        const totalProducts = products.length;
+        const lowStock = products.filter(p => (p.stockQuantity || 0) < 10).length;
+        const totalInvValue = products.reduce((sum, p) => sum + ((p.sellingPrice || 0) * (p.stockQuantity || 0)), 0);
+
+        const finalStats = {
           customers: customerTotal,
           employees: employeeTotal,
           activeEmployees,
@@ -195,25 +220,34 @@ export default function Dashboard() {
           pendingInvoices: pendingCount,
           monthlyRevenue: `₹${(currentRevenue / 100000).toFixed(2)}L`,
           monthlyTrend: revenueTrend,
-        });
+          totalDeals,
+          pipelineValue: pipelineValueText,
+          newLeads: recentCustomers.length,
+          winRate,
+          activeStaff: activeEmployees,
+          onLeave: employeesOnLeave,
+          totalProducts,
+          lowStock,
+          totalInvValue: `₹${(totalInvValue / 100000).toFixed(2)}L`
+        };
+
+        setStats(finalStats);
         setRevenueData(revenueChart);
         setInvoiceStatusData(statusChart);
         setDeptData(departments);
         setPipeline(pipelineRows);
         setRecentActivity(activity);
 
-        const totalDeals = board.reduce((sum, item) => sum + (item.count || 0), 0);
-        const pipelineValueText = totalPipelineValue ? `₹${(totalPipelineValue / 100000).toFixed(2)}L` : '₹0';
-        const winRate = totalDeals > 0 ? Math.round((closedWonCount / totalDeals) * 100) : 0;
+        cachedDashboardData = {
+          stats: finalStats,
+          revenueData: revenueChart,
+          invoiceStatusData: statusChart,
+          deptData: departments,
+          pipeline: pipelineRows,
+          recentActivity: activity
+        };
+        lastFetchTime = Date.now();
 
-        setStats(prev => ({ ...prev, totalDeals, pipelineValue: pipelineValueText, newLeads: recentCustomers.length, winRate }));
-
-        const products = productsRes.data.data || [];
-        const totalProducts = products.length;
-        const lowStock = products.filter(p => (p.stockQuantity || 0) < 10).length;
-        const totalInvValue = products.reduce((sum, p) => sum + ((p.sellingPrice || 0) * (p.stockQuantity || 0)), 0);
-
-        setStats(prev => ({ ...prev, activeStaff: activeEmployees, onLeave: employeesOnLeave, totalProducts, lowStock, totalInvValue: `₹${(totalInvValue / 100000).toFixed(2)}L` }));
       } catch (err) {
         console.error('Dashboard load failed', err);
       } finally {

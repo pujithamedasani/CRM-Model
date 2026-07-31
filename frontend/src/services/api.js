@@ -29,6 +29,12 @@ api.interceptors.response.use(
   (res) => res,
   async (err) => {
     const original = err.config;
+    
+    // Bypass interceptor for login requests so they return 401 properly
+    if (original.url && original.url.includes('/login')) {
+      return Promise.reject(err);
+    }
+
     if (err.response?.status === 401 && !original._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -46,7 +52,8 @@ api.interceptors.response.use(
         return Promise.reject(err);
       }
       try {
-        const { data } = await axios.post('/api/auth/refresh', { refreshToken });
+        const baseURL = import.meta.env.VITE_API_BASE_URL || '';
+        const { data } = await axios.post(`${baseURL}/api/auth/refresh`, { refreshToken });
         const { accessToken, refreshToken: newRefresh } = data.data;
         store.dispatch(setTokens({ accessToken, refreshToken: newRefresh }));
         processQueue(null, accessToken);
